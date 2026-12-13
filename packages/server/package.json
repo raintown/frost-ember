@@ -1,0 +1,25 @@
+{
+  "name": "@fe/server",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "stress": "tsx scripts/stress.ts",
+    "smoke": "tsx scripts/smoke.ts",
+    "metrics": "FE_METRICS=1 tsx src/index.ts"
+  },
+  "dependencies": {
+    "@fe/shared": "*",
+    "colyseus": "^0.15.0",
+    "@colyseus/schema": "^2.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "tsx": "^4.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "colyseus.js": "^0.15.0",
+    "@types/node": "^20.0.0"
+  }
+}
