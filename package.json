@@ -1,0 +1,16 @@
+{
+  "name": "frost-ember",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @fe/client",
+    "build": "npm run build -w @fe/client",
+    "test:dom": "node packages/client/scripts/dom-test.cjs",
+    "audit:pixel": "npm run audit:pixel -w @fe/client"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  }
+}

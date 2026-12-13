@@ -1,0 +1,18 @@
+{
+  "gridScales": [2, 3, 4],
+  "families": [
+    { "name": "Ink", "colors": ["#151322"] },
+    { "name": "Night", "colors": ["#1b2247", "#27335d", "#37486c", "#526b89"] },
+    { "name": "Frost and Snow", "colors": ["#7b93ac", "#aeb4b8", "#dfe8ee", "#f4f8fb"] },
+    { "name": "Slate", "colors": ["#1d242f", "#2a323d", "#3b4654"] },
+    { "name": "Metal", "colors": ["#5a5e67", "#8e949c"] },
+    { "name": "Wood", "colors": ["#3a2118", "#693a2d", "#845b41", "#ae755b", "#c29677"] },
+    { "name": "Cream", "colors": ["#d9a67d", "#f5d6a9"] },
+    { "name": "Ember", "colors": ["#7a2e1a", "#b4502a", "#cb703c", "#e89a4a", "#dfab53"] },
+    { "name": "Flame", "colors": ["#ffd36a", "#fff1b8"] },
+    { "name": "Red", "colors": ["#8f2227", "#d4452a"] },
+    { "name": "Pine and OK", "colors": ["#1f3d34", "#2f5a45", "#4a7f52", "#628f59", "#8fbf7a"] },
+    { "name": "Void", "colors": ["#1c1430", "#2f2250", "#5b3f8c", "#8a6bc4"] },
+    { "name": "Lock", "colors": ["#3a3d46", "#5b5e66"] }
+  ]
+}
