@@ -3,6 +3,7 @@ import type { Room } from 'colyseus.js';
 import { C, EMOTES, phaseAt } from '@fe/shared';
 import { iconURL, skinKey, spriteCanvas, SPRITES } from './sprites';
 import { audio } from './audio';
+import * as net from './net';
 import { TouchControls } from './touch';
 import { pxBox } from './px';
 import { FONT } from './theme';
@@ -222,7 +223,7 @@ export class GameScene extends Phaser.Scene {
       }
       if (!ptr.wasTouch) {
         if (ptr.middleButtonDown()) { this.openWheel(ptr, false); return; }
-        if (ptr.leftButtonDown() && !this.isTouch) { this.room.send('throw', { dx: ptr.worldX - this.p.x, dy: ptr.worldY - this.p.y }); return; }
+        if (ptr.leftButtonDown() && !this.isTouch) { net.send(this.room, 'throw', { dx: ptr.worldX - this.p.x, dy: ptr.worldY - this.p.y }); return; }
       }
       this.tc.down(ptr);
     });
@@ -278,7 +279,7 @@ export class GameScene extends Phaser.Scene {
     const dx = ptr.x - this.wheel.cx, dy = ptr.y - this.wheel.cy; if (Math.hypot(dx, dy) < 12) return null;
     return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'soup' : 'help') : (dy < 0 ? 'wood' : 'defend');
   }
-  sendPing(type: string | null) { if (type) this.room.send('ping', { type }); }
+  sendPing(type: string | null) { if (type) net.send(this.room, 'ping', { type }); }
   placeWorldLabel(element: HTMLElement, x: number, y: number, text: string) {
     const camera = this.cameras.main, s = this.pixelScale;
     if (element.textContent !== text) element.textContent = text;
@@ -317,7 +318,7 @@ export class GameScene extends Phaser.Scene {
     if (this.prevFrozen && !me.frozen) audio.chime(); this.prevFrozen = me.frozen;
     const k = this.keys;
     if (Phaser.Input.Keyboard.JustDown(k.M)) audio.toggleMute();
-    [k.ONE, k.TWO, k.THREE, k.FOUR].forEach((key, i) => { if (Phaser.Input.Keyboard.JustDown(key)) this.room.send('emote', { i }); });
+    [k.ONE, k.TWO, k.THREE, k.FOUR].forEach((key, i) => { if (Phaser.Input.Keyboard.JustDown(key)) net.send(this.room, 'emote', { i }); });
     const storm = idx >= 2 && !this.reducedMotion, now = this.time.now, width = this.scale.width, height = this.scale.height;
     this.winds.forEach((vortex, i) => {
       vortex.setVisible(storm);
@@ -329,8 +330,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   onAct(a: string) {
-    if (a === 'eat') this.room.send('eat'); else if (a === 'torch') this.room.send('swing');
-    else if (a === 'throw') this.room.send('throw', {}); else this.openWheel(this.input.activePointer, true);
+    if (a === 'eat') net.send(this.room, 'eat'); else if (a === 'torch') net.send(this.room, 'swing');
+    else if (a === 'throw') net.send(this.room, 'throw', {}); else this.openWheel(this.input.activePointer, true);
   }
   useful(id: string): boolean {
     if (id.startsWith('p:')) return true;
@@ -421,7 +422,7 @@ export class GameScene extends Phaser.Scene {
     if (err > 90 || me.frozen) { this.p.x = me.x; this.p.y = me.y; }
     else if (err > 4 && !playing) { this.p.x = me.x; this.p.y = me.y; }
     this.sendAcc += dt;
-    if (playing && this.sendAcc >= 0.05) { this.sendAcc = 0; this.room.send('move', { x: this.p.x, y: this.p.y, sprint }); }
+    if (playing && this.sendAcc >= 0.05) { this.sendAcc = 0; net.send(this.room, 'move', { x: this.p.x, y: this.p.y, sprint }); }
     this.p.setTexture(skinKey(me.skin)); if (me.frozen) this.p.setTint(0x9fe3ff); else this.p.clearTint();
     this.pShadow.setPosition(this.p.x, this.p.y + 12);
     this.pCastShadow.setTexture(skinKey(me.skin));
@@ -493,7 +494,7 @@ export class GameScene extends Phaser.Scene {
       const age = (this.time.now - (t as any).born) / 1000; t.y = pg.y - 40 - Math.sin(age * 6) * 4; t.setAlpha(Math.min(1, (6 - age) / 1.5));
     });
     for (const [id, t] of this.pings) if (!pseen.has(id)) { t.destroy(); this.pings.delete(id); }
-    if (Phaser.Input.Keyboard.JustDown(k.SPACE)) this.room.send('swing');
+    if (Phaser.Input.Keyboard.JustDown(k.SPACE)) net.send(this.room, 'swing');
 
     // --- Chọn mục tiêu tương tác & gửi 'hold' khi đổi ---
     let best: string | null = null, bd = 60, bx = 0, by = 0;
@@ -505,8 +506,8 @@ export class GameScene extends Phaser.Scene {
     const auto = this.tc.enabled && !this.moving && useful; // cảm ứng: đứng yên gần vật thể -> tự tương tác
     const hold = playing && !me.frozen && (k.E.isDown || this.tc.eHeld || auto);
     const want = hold ? best : null;
-    if (want !== this.lastHold) { this.lastHold = want; this.room.send('hold', { id: want }); }
-    if (Phaser.Input.Keyboard.JustDown(k.F)) this.room.send('eat');
+    if (want !== this.lastHold) { this.lastHold = want; net.send(this.room, 'hold', { id: want }); }
+    if (Phaser.Input.Keyboard.JustDown(k.F)) net.send(this.room, 'eat');
     this.effects(dt, want);
     this.draw(want !== null);
   }

@@ -6,7 +6,8 @@ const stubs = {
   phaser: 'export default { AUTO: 0, Scale: { RESIZE: 1 }, Game: class { constructor(){ } registry = { set(){} }; scene = { add(){} } } };',
   './GameScene': 'export class GameScene {}',
   './net': `export const calls = []; globalThis.__netcalls = calls;
-    globalThis.__rooms = []; const mk = (status, players, extra = {}) => ({ sessionId: 's1', state: Object.assign({ status, code: 'ABCD', host: 's1', isPublic: false, countdown: 0, players: { forEach(f) { players.forEach(p => f(p, p.id)); } } }, extra), onMessage() {}, onStateChange(f) { this._cb = f; globalThis.__rooms.push(this); }, onLeave() {}, send() {}, leave() {} });
+    export const send = (room, type, message) => { if (!room.connection?.isOpen) return false; room.send(type, message); return true; };
+    globalThis.__rooms = []; const mk = (status, players, extra = {}) => ({ sessionId: 's1', state: Object.assign({ status, code: 'ABCD', host: 's1', isPublic: false, countdown: 0, players: { forEach(f) { players.forEach(p => f(p, p.id)); } } }, extra), connection: { isOpen: true }, onMessage() {}, onStateChange(f) { this._cb = f; globalThis.__rooms.push(this); }, onLeave() {}, send() {}, leave() {} });
     const me = { id: 's1', name: 'Tester', isBot: false, dead: false }, bots = [1,2,3].map(i => ({ id: 'b' + i, name: 'Bot ' + i, isBot: true, dead: false }));
     export const quickPlay = async (n) => { calls.push(['quick', n]); return mk('lobby', [me], { isPublic: true, countdown: 5 }); };
     export const createPrivate = async (n) => { calls.push(['create', n]); return mk('playing', [me, ...bots]); };

@@ -153,7 +153,7 @@ function onRoom(room: Room) {
         ${st.isPublic ? '<div class="dim" id="cdw"></div>' : isHost ? '<button class="primary" id="s">Bắt đầu</button>' : '<div class="dim">Chờ chủ phòng bắt đầu...</div>'}
         <button class="alt" id="lb">Rời phòng</button>`);
       q('lb').onclick = async () => { await net.leave(room); current = null; menu(); };
-      const b = document.getElementById('s'); if (b) b.onclick = () => room.send('start');
+      const b = document.getElementById('s'); if (b) b.onclick = () => net.send(room, 'start');
     }
     const names: string[] = []; st.players?.forEach((p: any) => names.push(p.name));
     const html = names.map(n => `<div>${ico('flame', 2)} ${n}</div>`).join(''), pl = q('pl');
@@ -185,7 +185,7 @@ function onRoom(room: Room) {
     menu.style.display = open ? 'flex' : 'none';
     q('gm').setAttribute('aria-expanded', String(open));
   };
-  bar.querySelectorAll<HTMLElement>('button[data-i]').forEach(b => b.onclick = () => { room.send('emote', { i: Number(b.dataset.i) }); q('emoRow').style.display = 'none'; });
+  bar.querySelectorAll<HTMLElement>('button[data-i]').forEach(b => b.onclick = () => { net.send(room, 'emote', { i: Number(b.dataset.i) }); q('emoRow').style.display = 'none'; });
   q('lvb').onclick = () => { q('gameMenu').style.display = 'none'; q('gm').setAttribute('aria-expanded', 'false'); confirmLeave(room); };
   q('hlp').onclick = () => { q('gameMenu').style.display = 'none'; q('gm').setAttribute('aria-expanded', 'false'); howto(() => ui.classList.add('hide'), true); };
   q('fs').onclick = () => { void document.documentElement.requestFullscreen?.().catch(() => {}); };
